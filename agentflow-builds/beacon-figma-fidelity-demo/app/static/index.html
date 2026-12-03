@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08111f">
+  <title>BEACON - Incident Command Center</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/inter.css">
+  <style>
+    :root { color-scheme: dark; --canvas: #08111f; --panel: #101d30; --border: #24364b; --teal: #4ce1c3; --text: #f0f5fd; --muted: #a9bdd4; --faint: #829fbc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--text); font: 13px/18px Inter, Arial, sans-serif; }
+    button, input, select { font: inherit; }
+    button, select { cursor: pointer; }
+    button { color: inherit; }
+    button:disabled { cursor: wait; opacity: .6; }
+    button, input, select { outline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--teal); }
+    [hidden] { display: none !important; }
+    h1, h2, p { margin: 0; }
+    svg.icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .svg-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .sidebar { position: fixed; inset: 0 auto 0 0; width: 216px; padding: 26px 16px; border: 1px solid #1d2d42; background: #0b1626; display: flex; flex-direction: column; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 4px; }
+    .brand-mark { width: 40px; height: 40px; border-radius: 11px; background: var(--teal); color: #06242a; display: grid; place-items: center; font-size: 24px; line-height: 28px; font-weight: 700; }
+    .brand-name { font-size: 16px; font-weight: 700; letter-spacing: 1.8px; line-height: 22px; }
+    .brand-subtitle { font-size: 8px; font-weight: 700; letter-spacing: 1.2px; line-height: 12px; color: var(--muted); white-space: nowrap; }
+    .brand-divider { height: 1px; background: var(--border); }
+    .eyebrow { font-size: 10px; font-weight: 700; line-height: 14px; letter-spacing: 1.6px; color: var(--teal); }
+    .nav-label { color: var(--faint); padding-left: 10px; margin-bottom: 9px; }
+    .nav-button { width: 100%; height: 44px; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: #152a3e; border: 1px solid #23475c; border-radius: 8px; font-weight: 600; text-align: left; }
+    .nav-button .icon { color: var(--teal); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0; background: var(--teal); }
+    .nav-button .dot { margin-left: auto; }
+    .demo-card { margin-top: auto; border: 1px solid var(--border); background: #0f2031; border-radius: 10px; padding: 12px; }
+    .demo-card .eyebrow { font-size: 9px; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+    .demo-card p { margin-top: 8px; font-size: 11px; line-height: 15px; color: var(--muted); }
+    .workspace { margin-left: 216px; min-height: 100vh; display: flex; flex-direction: column; }
+    .top-bar { height: 64px; flex-shrink: 0; padding: 0 32px; border-bottom: 1px solid #1c2b40; display: flex; justify-content: space-between; align-items: center; }
+    .breadcrumbs { display: flex; align-items: center; gap: 14px; color: var(--muted); }
+    .breadcrumbs strong { color: var(--text); font-weight: 600; }
+    .breadcrumbs .icon { width: 12px; color: var(--faint); }
+    .environment { display: flex; align-items: center; gap: 8px; border: 1px solid #1d5053; border-radius: 20px; padding: 6px 12px; color: #b6e8df; background: #102e35; font-size: 11px; line-height: 15px; }
+    main { flex: 1; padding: 32px; min-width: 0; }
+    .dashboard { display: grid; gap: 24px; }
+    .hero { height: 208px; border: 1px solid #274158; border-radius: 16px; padding: 22px 28px; background: linear-gradient(90deg, #142c43, #10263a 52%, #0b1c2b); position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+    .hero > :not(.radar) { position: relative; z-index: 1; }
+    .hero .eyebrow { display: flex; align-items: center; gap: 8px; }
+    .hero h1 { font-size: 44px; line-height: 48px; letter-spacing: -1.65px; font-weight: 700; }
+    .hero p { font-size: 14px; line-height: 20px; color: #bdcfe2; }
+    .radar { position: absolute; right: 0; top: 0; height: 100%; width: 560px; pointer-events: none; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .metric { height: 124px; padding: 13px 16px 16px; border: 1px solid var(--border); border-radius: 12px; background: #0f1d2e; }
+    .metric-heading { display: flex; justify-content: space-between; align-items: center; color: #bdcce0; font-weight: 600; height: 28px; }
+    .metric-icon { width: 28px; height: 28px; border-radius: 7px; background: #172d43; color: #a5c7f1; display: grid; place-items: center; }
+    .metric:nth-child(2) .metric-icon, .metric:nth-child(4) .metric-icon { color: var(--teal); }
+    .metric:nth-child(3) .metric-icon, .metric:nth-child(3) .metric-value { color: #ffa9b4; }
+    .metric-value { font-size: 32px; line-height: 34px; font-weight: 700; margin-top: 6px; letter-spacing: -.8px; }
+    .metric-caption { color: var(--muted); font-size: 12px; line-height: 16px; margin-top: 4px; }
+    .queue { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--panel); }
+    .queue-head { height: 93px; padding: 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--border); }
+    h2 { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.35px; }
+    .queue-head h2 { font-size: 21px; }
+    .subcopy { color: var(--muted); font-size: 13px; line-height: 18px; margin-top: 6px; }
+    .toolbar { display: flex; align-items: center; gap: 16px; }
+    .btn { border: 1px solid var(--border); background: #15253a; border-radius: 8px; padding: 0 15px; height: 40px; font-size: 12px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+    .btn:hover:not(:disabled) { background: #20384c; border-color: #3a566e; }
+    .btn.primary { color: #06242a; background: var(--teal); border-color: var(--teal); }
+    .btn.primary:hover:not(:disabled) { background: #79edd5; border-color: #79edd5; }
+    .filter { border: 1px solid #304a63; background: #0c192a; height: 40px; border-radius: 8px; padding: 0 12px; font-size: 11px; font-weight: 600; color: #c6d5e6; }
+    .queue-grid { display: grid; grid-template-columns: minmax(180px, 1fr) 114px 164px 184px 148px 12px; align-items: center; text-align: left; }
+    .column-head { height: 40px; padding: 0 22px; background: #0c192a; border-bottom: 1px solid var(--border); color: #91acc9; font-size: 10px; line-height: 14px; font-weight: 700; letter-spacing: 1.1px; }
+    .incident-row { border: 0; border-bottom: 1px solid var(--border); background: transparent; padding: 0 22px; min-height: 77px; width: 100%; }
+    .incident-row:hover, .incident-row:focus-visible { background: #142a3c; }
+    .incident-row.selected { background: #152c3e; box-shadow: inset 3px 0 var(--teal); }
+    .incident-title { display: block; font-size: 14px; line-height: 19px; font-weight: 600; margin-bottom: 6px; }
+    .incident-meta { display: flex; gap: 9px; align-items: center; color: var(--muted); font-size: 12px; line-height: 16px; }
+    .incident-id { font-size: 11px; line-height: 15px; color: var(--faint); font-weight: 700; letter-spacing: .3px; }
+    .incident-row.selected .incident-id, .incident-row.selected .chevron { color: var(--teal); }
+    .meta-separator { color: #6083a2; }
+    .badge { display: inline-flex; justify-content: center; align-items: center; min-width: 33px; height: 26px; padding: 0 9px; border: 1px solid; border-radius: 5px; font-size: 11px; line-height: 15px; font-weight: 600; }
+    .badge.P1 { color: #ffabb7; background: #392332; border-color: #5a3046; }
+    .badge.P2 { color: #ffd18b; background: #3b3026; border-color: #5d4431; }
+    .badge.P3 { color: #b0cdfd; background: #20334b; border-color: #34516f; }
+    .status { display: inline-flex; gap: 8px; align-items: center; }
+    .status .dot { width: 6px; height: 6px; }
+    .status.Open .dot { background: #acccff; }
+    .status.Investigating .dot { background: #ffcc80; }
+    .status.Resolved .dot { background: var(--teal); }
+    .recovery-count { font-size: 12px; line-height: 16px; display: block; }
+    .mini-track { width: 88px; height: 4px; border-radius: 4px; background: #293d53; overflow: hidden; margin-top: 6px; display: block; }
+    .track-fill { display: block; height: 100%; border-radius: inherit; background: var(--teal); }
+    .chevron { color: #80a1bf; width: 12px !important; }
+    .queue-footer { height: 44px; padding: 0 22px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; line-height: 16px; }
+    .empty { padding: 42px 22px; text-align: center; color: var(--muted); }
+    .empty strong { color: var(--text); display: block; margin-bottom: 8px; }
+    .workspace-footer { flex-shrink: 0; min-height: 48px; padding: 0 32px; border-top: 1px solid #1c2b40; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .provenance { display: flex; align-items: center; gap: 8px; font-size: 11px; line-height: 15px; color: var(--muted); }
+    .provenance strong { color: var(--teal); font-size: 9px; letter-spacing: 1px; }
+    .footer-brand { color: var(--faint); font-size: 9px; font-weight: 600; letter-spacing: 1px; }
+    .notice { margin-bottom: 18px; padding: 12px 16px; border: 1px solid #305d57; border-radius: 8px; background: #102e35; color: #c9ede4; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .notice.error { border-color: #6f394c; background: #302032; color: #ffc0ca; }
+    .notice button { border: 0; background: none; text-decoration: underline; font-size: 12px; white-space: nowrap; }
+    .back { border: 0; background: none; padding: 0; color: #b8dfdf; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; height: 18px; margin-bottom: 24px; }
+    .back .icon { color: var(--teal); }
+    .incident-summary { height: 190px; border: 1px solid #2b455a; border-radius: 16px; background: linear-gradient(90deg, #162f45, #0c1c2e); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px; margin-bottom: 24px; }
+    .summary-code { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .summary-code .incident-id { color: var(--teal); font-size: 11px; letter-spacing: 1.4px; }
+    .incident-summary h1 { font-size: 44px; line-height: 48px; letter-spacing: -1.5px; margin-bottom: 10px; }
+    .summary-meta { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; color: #c5d6e8; }
+    .assignee-card { border: 1px solid #29465d; border-radius: 10px; background: #102439; width: 236px; flex-shrink: 0; padding: 24px 15px; }
+    .assignee-card .eyebrow { color: var(--faint); font-size: 9px; letter-spacing: 1.1px; margin-bottom: 10px; }
+    .assignee-name { display: flex; align-items: center; gap: 10px; font-size: 17px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
+    .person-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: #19394b; color: var(--teal); flex-shrink: 0; }
+    .response-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .panel { min-height: 510px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); padding: 23px; display: flex; flex-direction: column; min-width: 0; }
+    .panel-header { padding-bottom: 22px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .panel-header h2 { margin-top: 6px; }
+    .panel-header .subcopy { margin-top: 6px; }
+    .field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .field > label, .field-label { color: #d7e3f1; font-size: 12px; line-height: 16px; font-weight: 500; }
+    .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .control { width: 100%; height: 46px; border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; background: #0b1829; color: #e6effc; min-width: 0; }
+    .control::placeholder { color: #819fbd; opacity: 1; }
+    .read-only { display: flex; align-items: center; gap: 9px; color: #d2e0ef; }
+    .response-form { display: flex; flex-direction: column; flex: 1; gap: 20px; }
+    .segments { display: flex; border: 1px solid var(--border); background: #0b1829; border-radius: 8px; padding: 5px; min-height: 48px; gap: 4px; }
+    .choice { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1; min-width: 0; padding: 8px 6px; border: 1px solid transparent; border-radius: 6px; color: #bdd0e6; font-size: 12px; line-height: 18px; cursor: pointer; }
+    .choice:has(input:checked) { border-color: #395770; background: #24394f; color: var(--text); }
+    .choice:has(input:focus-visible) { outline: 2px solid var(--teal); }
+    .choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .input-icon { position: relative; }
+    .input-icon > .icon { position: absolute; top: 15px; left: 12px; color: var(--faint); pointer-events: none; }
+    .input-icon > .icon:last-child { left: auto; right: 12px; }
+    .input-icon input { padding-left: 37px; padding-right: 36px; border-color: #355a76; }
+    .form-actions { margin-top: auto; display: flex; justify-content: flex-end; padding-top: 10px; }
+    .progress-card { border: 1px solid var(--border); border-radius: 9px; background: #0c192a; padding: 10px 12px; }
+    .progress-caption { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
+    .progress-caption strong { color: var(--teal); font-size: 14px; }
+    .progress-track { height: 6px; border-radius: 4px; background: #293d53; overflow: hidden; margin-top: 10px; }
+    .task-list { list-style: none; margin: 20px 0; padding: 0; display: grid; gap: 8px; }
+    .task-row { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 9px; background: #112135; padding: 8px 10px; min-height: 58px; }
+    .task-check { display: grid; place-items: center; width: 21px; height: 21px; border: 1px solid #48657d; border-radius: 5px; flex-shrink: 0; color: var(--teal); }
+    .task-check.checked { background: #153f43; border-color: #20635e; }
+    .task-check .icon { width: 14px; height: 14px; }
+    .task-text { flex: 1; overflow-wrap: anywhere; font-weight: 500; }
+    .task-row .btn { font-size: 12px; }
+    .done-badge { border-radius: 6px; padding: 4px 8px; background: #103c37; color: #8de5ce; font-size: 11px; font-weight: 600; }
+    .new-task { margin-top: auto; }
+    .new-task .field { margin-bottom: 8px; }
+    .task-input-row { display: flex; gap: 8px; }
+    .task-input-row .control { height: 42px; }
+    .task-input-row .btn { height: 42px; }
+    dialog { width: 600px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid #49667e; border-radius: 18px; background: var(--panel); color: var(--text); overflow: auto; box-shadow: 0 24px 80px #0005; }
+    dialog::backdrop { background: rgba(3, 10, 20, .74); }
+    .dialog-head { height: 154px; padding: 22px 24px; border-bottom: 1px solid var(--border); background: #16283d; }
+    .dialog-top { display: flex; justify-content: space-between; align-items: center; height: 36px; }
+    .dialog-kicker { display: flex; align-items: center; gap: 9px; }
+    .dialog-kicker > span { display: grid; place-items: center; width: 36px; height: 36px; background: #19444b; border: 1px solid #24646b; border-radius: 9px; color: var(--teal); }
+    .dialog-kicker .icon { width: 18px; height: 18px; }
+    .dialog-kicker .eyebrow { font-size: 9px; letter-spacing: 1.2px; }
+    .close-button { width: 34px; height: 34px; border: 1px solid #35516c; background: #172c41; border-radius: 8px; display: grid; place-items: center; }
+    .dialog-head h2 { font-size: 30px; font-weight: 700; line-height: 36px; letter-spacing: -.8px; margin-top: 12px; }
+    .dialog-head p { color: var(--muted); margin-top: 6px; font-size: 13px; line-height: 18px; }
+    .dialog-body { padding: 20px 24px; display: grid; gap: 16px; }
+    .dialog-body .field { gap: 8px; }
+    .dialog-body .field > label, .dialog-body .field-label { line-height: 15px; }
+    .dialog-body .control { height: 44px; }
+    .required { color: #ffa9b4; }
+    .title-field { gap: 0 !important; }
+    .title-field > label { margin-bottom: 8px; }
+    .field-error { height: 23px; padding-top: 6px; color: #ff9cae; font-size: 11px; line-height: 16px; display: flex; align-items: center; gap: 7px; }
+    .field-error .icon { width: 13px; height: 13px; }
+    .control[aria-invalid="true"] { border-color: #f17b91; }
+    .severity-options { display: flex; gap: 8px; height: 44px; }
+    .severity-options .choice { justify-content: flex-start; background: #0b1829; border: 1px solid var(--border); padding: 6px 9px; gap: 7px; border-radius: 8px; }
+    .severity-options .choice:has(input:checked) { background: #153c42; border-color: #3d8e86; }
+    .severity-check { margin-left: auto; color: var(--teal); font-size: 13px; visibility: hidden; }
+    .choice:has(input:checked) .severity-check { visibility: visible; }
+    .dialog-actions { min-height: 73px; padding: 16px 24px; border-top: 1px solid var(--border); background: #14253a; display: flex; align-items: center; gap: 8px; }
+    .required-hint { margin-right: auto; color: var(--muted); font-size: 11px; display: flex; gap: 7px; }
+    @media (max-width: 1250px) {
+      .queue-grid { grid-template-columns: minmax(180px, 1fr) 70px 130px 125px 100px 12px; }
+      .hero p { max-width: 470px; }
+      .radar { opacity: .5; }
+      .queue-head { gap: 12px; }
+      .toolbar { gap: 8px; }
+      .queue-head .subcopy { font-size: 12px; }
+      .panel { padding: 20px; }
+      .choice { font-size: 11px; }
+    }
+    @media (max-width: 1050px) {
+      .sidebar { width: 176px; padding: 24px 12px; }
+      .brand { gap: 7px; padding: 0; }
+      .brand-name { font-size: 14px; }
+      .brand-subtitle { font-size: 6px; }
+      .workspace { margin-left: 176px; }
+      main { padding: 24px; }
+      .top-bar, .workspace-footer { padding-left: 24px; padding-right: 24px; }
+      .queue-head { height: auto; min-height: 110px; align-items: flex-start; flex-direction: column; padding: 18px; }
+      .queue-grid { grid-template-columns: minmax(140px, 1fr) 55px 116px 110px 88px 10px; padding-left: 18px; padding-right: 18px; }
+      .incident-row { font-size: 12px; }
+      .incident-title { font-size: 13px; }
+      .hero h1, .incident-summary h1 { font-size: 36px; line-height: 40px; }
+      .response-panels { grid-template-columns: 1fr; }
+      .panel { min-height: 480px; }
+      .assignee-card { width: 190px; padding: 18px 12px; }
+      .metric-caption { font-size: 11px; }
+    }
+    @media (max-width: 800px) {
+      .sidebar { position: static; width: auto; padding: 14px 20px; height: 70px; flex-direction: row; align-items: center; justify-content: space-between; }
+      .brand-divider, .sidebar nav, .demo-card { display: none; }
+      .workspace { margin-left: 0; min-height: calc(100vh - 70px); }
+      .top-bar { height: 56px; padding: 0 20px; }
+      main { padding: 20px; }
+      .hero { padding: 22px; }
+      .hero h1 { font-size: 34px; line-height: 38px; }
+      .hero p { max-width: 390px; font-size: 13px; }
+      .radar { opacity: .25; right: -110px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .column-head { display: none; }
+      .incident-row { grid-template-columns: 1fr 54px 120px; gap: 12px; padding: 16px 18px; }
+      .incident-row > :nth-child(4), .incident-row > :nth-child(5), .incident-row > :nth-child(6) { display: none; }
+      .queue-footer { font-size: 11px; padding: 0 18px; }
+      .workspace-footer { padding: 14px 20px; }
+      .footer-brand { display: none; }
+      .incident-summary { height: auto; min-height: 190px; gap: 20px; }
+      .incident-summary h1 { font-size: 32px; line-height: 36px; }
+    }
+    @media (max-width: 480px) {
+      .breadcrumbs { gap: 7px; font-size: 11px; }
+      .environment { padding: 5px 8px; font-size: 9px; gap: 5px; }
+      .top-bar { padding: 0 14px; }
+      main { padding: 16px; }
+      .hero { padding: 20px; }
+      .hero h1 { font-size: 29px; line-height: 33px; letter-spacing: -1px; }
+      .hero p { font-size: 12px; line-height: 18px; }
+      .toolbar { flex-wrap: wrap; width: 100%; }
+      .filter { padding: 0 8px; }
+      .toolbar .btn { width: 100%; }
+      .incident-row { grid-template-columns: 1fr 36px; }
+      .incident-row > :nth-child(3) { grid-column: 1 / -1; }
+      .queue-footer { height: auto; min-height: 50px; gap: 8px; flex-wrap: wrap; }
+      .incident-summary { flex-direction: column; align-items: stretch; padding: 20px; }
+      .assignee-card { width: 100%; padding: 12px; }
+      .field-row { grid-template-columns: 1fr; gap: 16px; }
+      .panel { padding: 18px; }
+      .task-row { flex-wrap: wrap; }
+      .task-text { min-width: 120px; }
+      .dialog-head, .dialog-body { padding-left: 20px; padding-right: 20px; }
+      .dialog-body .field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .severity-options .choice { padding: 6px; font-size: 10px; gap: 4px; }
+      .severity-options .badge { min-width: 27px; padding: 0 5px; }
+      .severity-check { display: none; }
+      .dialog-actions { padding: 16px 20px; flex-wrap: wrap; }
+      .required-hint { font-size: 10px; }
+      .dialog-actions .btn { padding: 0 10px; }
+    }
+    @media (prefers-reduced-motion: no-preference) { .btn, .incident-row { transition: background-color .15s, border-color .15s; } }
+  </style>
+</head>
+<body>
+  <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-grid" viewBox="0 0 20 20"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 20 20"><path d="m8 4 6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 20 20"><path d="M17 10H3m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-server" viewBox="0 0 20 20"><path d="M3 3h14v5H3zM3 12h14v5H3zM6 5.5h2M6 14.5h2"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 20 20"><path d="M2 10h4l3-7 4 14 2-7h3"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 20 20"><path d="m10 2 9 16H1L10 2Z"/><path d="M10 7v5m0 2v.2"/></symbol>
+    <symbol id="i-list" viewBox="0 0 20 20"><path d="m2 4 1 1 2-2m-3 7 1 1 2-2m-3 7 1 1 2-2M8 4h9M8 10h9M8 16h9"/></symbol>
+    <symbol id="i-user" viewBox="0 0 20 20"><circle cx="10" cy="5" r="3"/><path d="M3 18v-3a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v3"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 20 20"><path d="m12 4 4 4M3 17l1-5L14 2a2 2 0 0 1 4 4L8 16l-5 1Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 20 20"><path d="m4 10 4 4L17 5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></symbol>
+    <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M10 6v5m0 3v.1"/></symbol>
+  </defs></svg>
+  <aside class="sidebar" aria-label="Workspace navigation">
+    <div class="brand"><div class="brand-mark">B</div><div><div class="brand-name">BEACON</div><div class="brand-subtitle">INCIDENT COMMAND</div></div></div>
+    <div class="brand-divider"></div>
+    <nav><div class="eyebrow nav-label">WORKSPACE</div><button class="nav-button" id="home-nav" type="button"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Mission Control<span class="dot"></span></button></nav>
+    <div class="demo-card"><div class="eyebrow"><span class="dot"></span>DEMO DATA</div><p>Simulated incidents only.</p></div>
+  </aside>
+  <div class="workspace">
+    <header class="top-bar"><div class="breadcrumbs"><span>Operations</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg><strong id="breadcrumb">Mission Control</strong></div><div class="environment"><span class="dot"></span>Demo environment</div></header>
+    <main>
+      <div id="notice" class="notice" hidden><span id="notice-text" role="status" aria-live="polite"></span><button type="button" id="retry" hidden>Retry</button></div>
+      <section id="dashboard" class="dashboard" aria-label="Mission Control">
+        <div class="hero">
+          <svg class="radar" viewBox="0 0 560 208" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+            <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#284456" stroke-width="1"/></pattern><linearGradient id="sector" x1="0" x2="1"><stop stop-color="#4ce1c3" stop-opacity=".02"/><stop offset="1" stop-color="#4ce1c3" stop-opacity=".12"/></linearGradient></defs>
+            <rect width="560" height="208" fill="url(#grid)" opacity=".7"/>
+            <g fill="none" stroke="#315d6e" stroke-width="1"><circle cx="337" cy="104" r="33"/><circle cx="337" cy="104" r="60"/><circle cx="337" cy="104" r="90"/><circle cx="337" cy="104" r="120" opacity=".7"/><circle cx="337" cy="104" r="160" opacity=".65"/><path d="M177 104h320M337 0v208" stroke-dasharray="4 4"/></g>
+            <path d="m337 104 121-88a149 149 0 0 1 24 116Z" fill="url(#sector)"/><path d="m337 104 121-88" stroke="#3b9c95" opacity=".7"/><path d="M227 55a120 120 0 0 0-5 103M415 59a90 90 0 0 1 9 73" fill="none" stroke="#4ce1c3" opacity=".5"/>
+            <circle cx="337" cy="104" r="13" fill="#4ce1c3" opacity=".1"/><circle cx="337" cy="104" r="5" fill="#4ce1c3"/><circle cx="414" cy="60" r="4" fill="#4ce1c3"/><circle cx="278" cy="116" r="3" fill="#7fa7d0"/><circle cx="397" cy="158" r="3" fill="#7fa7d0"/><path d="M505 29h24v20m-24 129h24v-20" fill="none" stroke="#315d6e" stroke-width="2"/>
+          </svg>
+          <div class="eyebrow"><span class="dot"></span>INCIDENT COMMAND CENTER</div>
+          <h1>Clarity when every<br>second counts.</h1>
+          <p>Triage incidents, coordinate responders, and track recovery in one place.</p>
+        </div>
+        <div class="metrics" aria-label="Incident metrics">
+          <article class="metric"><div class="metric-heading">Incidents<span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span></div><div class="metric-value" id="metric-total">-</div><div class="metric-caption">All reported incidents</div></article>
+          <article class="metric"><div class="metric-heading">Active<span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg></span></div><div class="metric-value" id="metric-active">-</div><div class="metric-caption">Open or investigating</div></article>
+          <article class="metric"><div class="metric-heading">Critical P1<span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg></span></div><div class="metric-value" id="metric-critical">-</div><div class="metric-caption">Highest severity</div></article>
+          <article class="metric"><div class="metric-heading">Recovery tasks<span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span></div><div class="metric-value" id="metric-recovery">-</div><div class="metric-caption">Tasks completed</div></article>
+        </div>
+        <section class="queue" aria-labelledby="queue-title">
+          <header class="queue-head"><div><h2 id="queue-title">Incident queue</h2><p class="subcopy">Review and respond to reported incidents.</p></div><div class="toolbar">
+            <select class="filter" id="severity-filter" aria-label="Filter by severity"><option value="">All severities</option><option>P1</option><option>P2</option><option>P3</option></select>
+            <select class="filter" id="status-filter" aria-label="Filter by status"><option value="">All statuses</option><option>Open</option><option>Investigating</option><option>Resolved</option></select>
+            <button type="button" class="btn primary" id="declare-trigger">Declare incident</button>
+          </div></header>
+          <div class="column-head queue-grid" aria-hidden="true"><span>INCIDENT</span><span>SEVERITY</span><span>STATUS</span><span>RESPONDER</span><span>RECOVERY</span><span></span></div>
+          <div id="incident-list" aria-label="Incident queue entries" aria-busy="true"><p class="empty">Loading incidents...</p></div>
+          <footer class="queue-footer"><span id="queue-count">Loading incidents...</span><span id="queue-summary"></span></footer>
+        </section>
+      </section>
+      <section id="response" hidden aria-label="Response Workspace">
+        <button type="button" class="back" id="back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Back to Mission Control</button>
+        <div class="incident-summary"><div><div class="summary-code"><span class="incident-id" id="detail-id"></span><span id="detail-badge"></span></div><h1 id="detail-title"></h1><div class="summary-meta"><strong id="detail-service"></strong><span class="meta-separator">&middot;</span><span id="detail-status"></span></div></div><div class="assignee-card"><div class="eyebrow">ASSIGNED RESPONDER</div><div class="assignee-name"><span class="person-icon"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span><span id="detail-responder"></span></div></div></div>
+        <div class="response-panels">
+          <section class="panel"><div class="panel-header"><div class="eyebrow">01 / RESPONSE</div><h2>Response details</h2><p class="subcopy">Update the incident status and assigned responder.</p></div>
+            <form id="response-form" class="response-form" novalidate>
+              <div class="field-row"><div class="field"><span class="field-label">Affected service</span><div class="control read-only" id="response-service"></div></div><div class="field"><span class="field-label">Severity</span><div class="control read-only" id="response-severity"></div></div></div>
+              <div class="field"><span id="response-status-label" class="field-label">Status</span><div class="segments" role="radiogroup" aria-labelledby="response-status-label" id="response-status"></div></div>
+              <div class="field"><label for="response-responder">Assigned responder</label><div class="input-icon"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><input class="control" id="response-responder" name="responder" maxlength="100" required><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></div></div>
+              <div class="form-actions"><button class="btn primary" id="save-response" type="submit">Save response</button></div>
+            </form>
+          </section>
+          <section class="panel"><div class="panel-header"><div class="eyebrow">02 / RECOVERY</div><h2>Recovery checklist</h2><p class="subcopy">Track the work required to resolve this incident.</p></div>
+            <div class="progress-card"><div class="progress-caption"><span id="progress-count"></span><strong id="progress-percent"></strong></div><div class="progress-track" id="progress" role="progressbar" aria-label="Recovery progress" aria-valuemin="0" aria-valuemax="100"><span class="track-fill" id="progress-fill"></span></div></div>
+            <ul id="task-list" class="task-list"></ul>
+            <form class="new-task" id="task-form" novalidate><div class="field"><label for="new-task">New recovery task</label></div><div class="task-input-row"><input class="control" id="new-task" name="task" placeholder="Describe a recovery step..." maxlength="240" required><button type="submit" class="btn" id="add-task">Add task</button></div></form>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer class="workspace-footer"><div class="provenance"><span class="dot"></span><strong>DEMO DATA</strong><span>&middot;</span><span>Scenario data, not live operations</span></div><div class="footer-brand">BEACON / INCIDENT COMMAND CENTER</div></footer>
+  </div>
+  <dialog id="declare-dialog" aria-labelledby="declare-title" aria-describedby="declare-description">
+    <form id="declare-form" novalidate>
+      <header class="dialog-head"><div class="dialog-top"><div class="dialog-kicker"><span><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg></span><div class="eyebrow">NEW INCIDENT</div></div><button type="button" class="close-button" id="close-dialog" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><h2 id="declare-title">Declare incident</h2><p id="declare-description">Record an issue so responders can begin triage.</p></header>
+      <div class="dialog-body">
+        <div class="field title-field"><label for="incident-title">Incident title <span class="required">*</span></label><input class="control" name="title" id="incident-title" placeholder="e.g. Checkout latency" maxlength="160" required aria-describedby="create-error"><div class="field-error" id="create-error" role="alert"></div></div>
+        <div class="field-row"><div class="field"><label for="incident-service">Affected service</label><input class="control" id="incident-service" name="service" value="Checkout API" maxlength="100" list="services" required><datalist id="services"><option value="Checkout API"><option value="Event Gateway"><option value="Search"><option value="Payments API"></datalist></div><div class="field"><label for="incident-responder">Assigned responder</label><input class="control" id="incident-responder" name="responder" value="Maya Chen" maxlength="100" required></div></div>
+        <div class="field"><span id="severity-label" class="field-label">Severity</span><div class="severity-options" role="radiogroup" aria-labelledby="severity-label">
+          <label class="choice"><input type="radio" name="severity" value="P1"><span class="badge P1">P1</span>Critical<span class="severity-check" aria-hidden="true">&#10003;</span></label>
+          <label class="choice"><input type="radio" name="severity" value="P2" checked><span class="badge P2">P2</span>High<span class="severity-check" aria-hidden="true">&#10003;</span></label>
+          <label class="choice"><input type="radio" name="severity" value="P3"><span class="badge P3">P3</span>Moderate<span class="severity-check" aria-hidden="true">&#10003;</span></label>
+        </div></div>
+        <div class="field"><label for="incident-status">Initial status</label><select class="control" name="status" id="incident-status"><option>Open</option><option>Investigating</option><option>Resolved</option></select></div>
+      </div>
+      <footer class="dialog-actions"><span class="required-hint"><span class="required">*</span>Required field</span><button type="button" class="btn" id="cancel-dialog">Cancel</button><button type="submit" class="btn primary" id="create-incident">Create incident</button></footer>
+    </form>
+  </dialog>
+  <script>
+    const $ = id => document.getElementById(id);
+    const state = { all: [], selected: null, filterVersion: 0, selectionVersion: 0, creating: false };
+    const severities = { P1: "Critical", P2: "High", P3: "Moderate" };
+    const statuses = ["Open", "Investigating", "Resolved"];
+    const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    const badge = severity => `<span class="badge ${escapeHTML(severity)}">${escapeHTML(severity)}</span>`;
+    const statusMarkup = status => `<span class="status ${escapeHTML(status)}"><span class="dot"></span>${escapeHTML(status)}</span>`;
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, { ...options, headers: { "Content-Type": "application/json", ...options.headers } });
+      if (!response.ok) {
+        const body = await response.json();
+        const message = Array.isArray(body.detail) ? body.detail.map(e => `${e.loc.at(-1)}: ${e.msg}`).join("; ") : body.detail;
+        throw new Error(message || `Request failed (${response.status})`);
+      }
+      return response.json();
+    }
+
+    function notice(message, error = false) {
+      $("notice").hidden = false;
+      $("notice").classList.toggle("error", error);
+      $("notice-text").setAttribute("role", error ? "alert" : "status");
+      $("notice-text").textContent = message;
+      $("retry").hidden = !error;
+    }
+
+    function clearNotice() { $("notice").hidden = true; }
+    function showError(error) { notice(`Could not complete the request. ${error.message}`, true); }
+
+    function renderMetrics() {
+      const tasks = state.all.flatMap(i => i.tasks);
+      $("metric-total").textContent = state.all.length;
+      $("metric-active").textContent = state.all.filter(i => i.status !== "Resolved").length;
+      $("metric-critical").textContent = state.all.filter(i => i.severity === "P1").length;
+      $("metric-recovery").textContent = `${tasks.filter(t => t.completed).length}/${tasks.length}`;
+    }
+
+    function renderQueue(incidents) {
+      $("incident-list").setAttribute("aria-busy", "false");
+      $("incident-list").innerHTML = incidents.length ? incidents.map((incident, index) => {
+        const done = incident.tasks.filter(task => task.completed).length;
+        const total = incident.tasks.length;
+        const percent = total ? Math.round(done / total * 100) : 0;
+        return `<button type="button" class="incident-row queue-grid${index === 0 ? " selected" : ""}" data-incident="${escapeHTML(incident.id)}" aria-label="Open ${escapeHTML(incident.id)} ${escapeHTML(incident.title)}">
+          <span><span class="incident-title">${escapeHTML(incident.title)}</span><span class="incident-meta"><span class="incident-id">${escapeHTML(incident.id)}</span><span class="meta-separator">&middot;</span><span>${escapeHTML(incident.service)}</span></span></span>
+          <span>${badge(incident.severity)}</span><span>${statusMarkup(incident.status)}</span><span>${escapeHTML(incident.responder)}</span>
+          <span><span class="recovery-count">${done} of ${total} tasks</span><span class="mini-track"><span class="track-fill" style="width:${percent}%"></span></span></span>${icon("chevron").replace('class="icon"', 'class="icon chevron"')}</button>`;
+      }).join("") : '<div class="empty"><strong>No incidents match these filters.</strong>Try a different severity or status.</div>';
+      $("queue-count").textContent = `Showing ${incidents.length} incident${incidents.length === 1 ? "" : "s"}`;
+      const active = incidents.filter(i => i.status !== "Resolved").length;
+      $("queue-summary").textContent = `${active} active \u00b7 ${incidents.length - active} resolved`;
+    }
+
+    async function applyFilters() {
+      const version = ++state.filterVersion;
+      const query = new URLSearchParams();
+      if ($("severity-filter").value) query.set("severity", $("severity-filter").value);
+      if ($("status-filter").value) query.set("status", $("status-filter").value);
+      $("incident-list").setAttribute("aria-busy", "true");
+      try {
+        const incidents = await api("/incidents" + (query.size ? `?${query}` : ""));
+        if (version !== state.filterVersion) return;
+        renderQueue(incidents);
+        clearNotice();
+      } catch (error) {
+        if (version === state.filterVersion) {
+          $("incident-list").setAttribute("aria-busy", "false");
+          showError(error);
+        }
+      }
+    }
+
+    async function refresh() {
+      try {
+        const incidents = await api("/incidents");
+        state.all = incidents;
+        renderMetrics();
+        await applyFilters();
+      } catch (error) { showError(error); }
+    }
+
+    function home() {
+      state.selectionVersion++;
+      state.selected = null;
+      $("dashboard").hidden = false;
+      $("response").hidden = true;
+      $("breadcrumb").textContent = "Mission Control";
+    }
+
+    function renderDetail(incident) {
+      state.selected = incident;
+      $("detail-id").textContent = incident.id;
+      $("detail-badge").innerHTML = badge(incident.severity);
+      $("detail-title").textContent = incident.title;
+      $("detail-service").textContent = incident.service;
+      $("detail-status").innerHTML = statusMarkup(incident.status);
+      $("detail-responder").textContent = incident.responder;
+      $("response-service").textContent = incident.service;
+      $("response-severity").innerHTML = `${badge(incident.severity)} ${escapeHTML(severities[incident.severity])}`;
+      $("response-status").innerHTML = statuses.map(status => `<label class="choice"><input type="radio" name="status" value="${status}"${status === incident.status ? " checked" : ""}>${statusMarkup(status)}</label>`).join("");
+      $("response-responder").value = incident.responder;
+      $("response-responder").removeAttribute("aria-invalid");
+      const done = incident.tasks.filter(task => task.completed).length;
+      const total = incident.tasks.length;
+      const percent = total ? Math.round(done / total * 100) : 0;
+      $("progress-count").textContent = `${done} of ${total} tasks complete`;
+      $("progress-percent").textContent = `${percent}%`;
+      $("progress-fill").style.width = `${percent}%`;
+      $("progress").setAttribute("aria-valuenow", percent);
+      $("task-list").innerHTML = incident.tasks.length ? incident.tasks.map(task => `<li class="task-row"><span class="task-check${task.completed ? " checked" : ""}">${task.completed ? icon("check") : ""}</span><span class="task-text">${escapeHTML(task.text)}</span>${task.completed ? '<span class="done-badge">Done</span>' : `<button class="btn" type="button" data-complete="${escapeHTML(task.id)}" aria-label="Complete ${escapeHTML(task.text)}">Complete</button>`}</li>`).join("") : '<li class="subcopy">No recovery tasks yet. Add the first step below.</li>';
+      $("new-task").value = "";
+      $("response").hidden = false;
+      $("dashboard").hidden = true;
+      $("breadcrumb").textContent = "Response Workspace";
+    }
+
+    async function selectIncident(id) {
+      const version = ++state.selectionVersion;
+      try {
+        const incident = await api(`/incidents/${encodeURIComponent(id)}`);
+        if (version !== state.selectionVersion) return;
+        clearNotice();
+        renderDetail(incident);
+      } catch (error) {
+        if (version === state.selectionVersion) showError(error);
+      }
+    }
+
+    $("incident-list").addEventListener("click", event => {
+      const row = event.target.closest("[data-incident]");
+      if (row) selectIncident(row.dataset.incident);
+    });
+    $("severity-filter").addEventListener("change", applyFilters);
+    $("status-filter").addEventListener("change", applyFilters);
+    $("back").addEventListener("click", home);
+    $("home-nav").addEventListener("click", home);
+    $("retry").addEventListener("click", async () => {
+      const id = state.selected?.id;
+      clearNotice();
+      await refresh();
+      if (id && state.selected?.id === id) await selectIncident(id);
+    });
+
+    $("response-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!state.selected || $("save-response").disabled) return;
+      const id = state.selected.id;
+      const responder = $("response-responder").value.trim();
+      if (!responder) {
+        $("response-responder").setAttribute("aria-invalid", "true");
+        $("response-responder").focus();
+        notice("Enter an assigned responder.", true);
+        return;
+      }
+      const button = $("save-response");
+      button.disabled = true;
+      button.textContent = "Saving...";
+      try {
+        const incident = await api(`/incidents/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ responder, status: new FormData(event.currentTarget).get("status") }) });
+        if (state.selected?.id === id) renderDetail(incident);
+        await refresh();
+      } catch (error) { showError(error); }
+      finally { button.disabled = false; button.textContent = "Save response"; }
+    });
+
+    $("task-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!state.selected || $("add-task").disabled) return;
+      const text = $("new-task").value.trim();
+      if (!text) { notice("Enter a recovery task.", true); $("new-task").focus(); return; }
+      const id = state.selected.id;
+      const button = $("add-task");
+      button.disabled = true;
+      button.textContent = "Adding...";
+      try {
+        await api(`/incidents/${encodeURIComponent(id)}/tasks`, { method: "POST", body: JSON.stringify({ task: text }) });
+        if (state.selected?.id === id) await selectIncident(id);
+        await refresh();
+      } catch (error) { showError(error); }
+      finally { button.disabled = false; button.textContent = "Add task"; }
+    });
+
+    $("task-list").addEventListener("click", async event => {
+      const button = event.target.closest("[data-complete]");
+      if (!button || button.disabled || !state.selected) return;
+      const id = state.selected.id;
+      button.disabled = true;
+      button.textContent = "Saving...";
+      try {
+        await api(`/incidents/${encodeURIComponent(id)}/tasks/${encodeURIComponent(button.dataset.complete)}`, { method: "PUT" });
+        if (state.selected?.id === id) await selectIncident(id);
+        await refresh();
+      } catch (error) { showError(error); }
+      finally { button.disabled = false; button.textContent = "Complete"; }
+    });
+
+    function clearCreateError() {
+      $("create-error").textContent = "";
+      ["incident-title", "incident-service", "incident-responder"].forEach(id => $(id).removeAttribute("aria-invalid"));
+    }
+
+    function closeDialog() {
+      if (state.creating) return;
+      $("declare-dialog").close();
+      $("declare-trigger").focus();
+    }
+
+    $("declare-trigger").addEventListener("click", () => {
+      $("declare-form").reset();
+      clearCreateError();
+      $("declare-dialog").showModal();
+      $("incident-title").focus();
+    });
+    $("close-dialog").addEventListener("click", closeDialog);
+    $("cancel-dialog").addEventListener("click", closeDialog);
+    $("declare-dialog").addEventListener("cancel", event => { event.preventDefault(); closeDialog(); });
+    $("declare-dialog").addEventListener("keydown", event => {
+      if (event.key === "Escape") { event.preventDefault(); closeDialog(); }
+    });
+    $("incident-title").addEventListener("input", () => { if ($("incident-title").value.trim()) clearCreateError(); });
+    $("declare-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (state.creating) return;
+      clearCreateError();
+      const body = Object.fromEntries(new FormData(event.currentTarget));
+      for (const [field, label] of [["title", "an incident title"], ["service", "an affected service"], ["responder", "an assigned responder"]]) {
+        body[field] = body[field].trim();
+        if (!body[field]) {
+          $("create-error").innerHTML = `${icon("info")}<span>Enter ${label}.</span>`;
+          const input = $(`incident-${field}`);
+          input.setAttribute("aria-invalid", "true");
+          input.focus();
+          return;
+        }
+      }
+      state.creating = true;
+      ["create-incident", "cancel-dialog", "close-dialog"].forEach(id => $(id).disabled = true);
+      $("create-incident").textContent = "Creating...";
+      try {
+        await api("/incidents", { method: "POST", body: JSON.stringify(body) });
+        state.creating = false;
+        closeDialog();
+        await refresh();
+      } catch (error) {
+        $("create-error").textContent = `Could not create incident. ${error.message}`;
+      } finally {
+        state.creating = false;
+        ["create-incident", "cancel-dialog", "close-dialog"].forEach(id => $(id).disabled = false);
+        $("create-incident").textContent = "Create incident";
+      }
+    });
+    refresh();
+  </script>
+</body>
+</html>
