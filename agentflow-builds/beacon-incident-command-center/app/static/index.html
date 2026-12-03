@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beacon | Incident Command Center</title>
+  <style>
+    :root{color-scheme:dark;--bg:#08111f;--panel:#101d30;--line:#24364b;--muted:#91a5bd;--teal:#4ce1c3}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#173346 0,transparent 55%),var(--bg);color:#eaf1fa;font:14px/1.5 "Segoe UI",sans-serif}
+    button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:wait}button,input,select{border-radius:8px;border:1px solid var(--line);padding:10px 12px;background:#0b1728;color:inherit}button:hover{border-color:var(--teal)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+    header{display:flex;align-items:center;justify-content:space-between;padding:20px 36px;border-bottom:1px solid var(--line);background:#08111fcc}.brand{display:flex;align-items:center;gap:12px}.logo{background:var(--teal);color:#08251f;border-radius:12px;padding:4px 12px;font-size:26px;font-weight:800}.brand strong{font-size:21px;letter-spacing:1px}.small{font-size:12px;color:var(--muted)}.chip{border:1px solid #326758;border-radius:20px;padding:5px 12px;color:var(--teal);font-size:12px}.pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-right:7px;box-shadow:0 0 12px var(--teal)}
+    main{max-width:1640px;margin:auto;padding:30px 36px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--teal);font-weight:700}h1{font-size:30px;letter-spacing:-.7px;margin:6px 0}h2{font-size:17px;margin:0}p{margin:4px 0 20px;color:var(--muted)}.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:16px}.primary{background:var(--teal);border-color:var(--teal);color:#073429;font-weight:700}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}.metric{background:linear-gradient(120deg,#14263a,#101b2c);border:1px solid var(--line);border-radius:12px;padding:18px 22px}.metric span{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:32px;margin-top:8px}.metric small{font-size:11px;color:var(--teal)}.workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);gap:22px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.panel-heading{padding:20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.filters{display:flex;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}label{display:block;font-size:12px;color:var(--muted)}label select,label input{display:block;margin-top:6px;width:100%}.filters label{flex:1}.incident{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;background:transparent;padding:19px 20px}.incident:hover,.incident.selected{background:#173049}.incident.selected{box-shadow:inset 3px 0 var(--teal)}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.incident-title{display:block;font-size:15px;margin:9px 0 5px;color:#eef6ff}.badge{display:inline-block;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:700;background:#253b51;color:#b9c9dc}.P1{background:#502735;color:#ff9daf}.P2{background:#4a3b22;color:#ffd284}.P3{background:#1b4440;color:#83dfca}.status{font-size:12px;color:#9eb8d3}.detail{padding:22px}.detail h2{font-size:23px;margin:12px 0 8px}.detail p{font-size:13px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}.wide{grid-column:1/-1}.section{border-top:1px solid var(--line);padding-top:20px;margin-top:22px}.progress{height:5px;background:#25384d;border-radius:8px;margin:12px 0 18px;overflow:hidden}.progress span{display:block;height:100%;background:var(--teal);transition:width .3s}.task{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.task button{font-size:11px;padding:6px 10px}.done{color:#7db2a4;text-decoration:line-through}.task-form{display:flex;gap:8px;margin-top:18px}.task-form label{flex:1}.task-form button{align-self:end}.empty{padding:32px 22px;color:var(--muted)}#notice{padding:12px 18px;border-radius:8px;margin-bottom:20px;border:1px solid #397f70;background:#133e36;color:#b8f5e6}#notice.error{border-color:#9c4a60;background:#432637;color:#ffd2dd}#notice[hidden]{display:none}
+    dialog{border:1px solid #3e586e;border-radius:14px;background:var(--panel);color:inherit;width:min(560px,92vw);padding:26px}dialog::backdrop{background:#030b17ba;backdrop-filter:blur(4px)}dialog h2{font-size:23px}.dialog-actions{display:flex;justify-content:end;gap:10px;margin-top:24px}.error-text{color:#ffb1c2;font-size:13px}footer{margin-top:24px;display:flex;justify-content:space-between;color:var(--muted);font-size:11px}@media(max-width:1000px){.workspace{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}main{padding:24px 18px}header{padding:18px}.heading{align-items:start}h1{font-size:24px}}@media(max-width:500px){.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}.heading{flex-direction:column}.chip{display:none}.filters{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><div class="logo" aria-hidden="true">B</div><div><strong>BEACON</strong><div class="small">Incident Command Center</div></div></div>
+    <div class="chip"><span class="pulse"></span>Local demo environment</div>
+  </header>
+  <main>
+    <div class="heading"><div><div class="eyebrow">OPERATIONS / MISSION CONTROL</div><h1>Clarity when every second counts.</h1><p>One shared view. Clear ownership. A coordinated recovery.</p></div><button class="primary" id="new-incident">+ Declare incident</button></div>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <section class="metrics" aria-label="Incident metrics">
+      <div class="metric"><span>TOTAL INCIDENTS</span><strong id="total">0</strong><small>Across all services</small></div>
+      <div class="metric"><span>ACTIVE RESPONSE</span><strong id="active">0</strong><small>Open + investigating</small></div>
+      <div class="metric"><span>CRITICAL / P1</span><strong id="critical">0</strong><small>Unresolved priority one</small></div>
+      <div class="metric"><span>RECOVERY TASKS</span><strong id="task-metric">0 / 0</strong><small>Completed / total</small></div>
+    </section>
+    <div class="workspace">
+      <section class="panel" aria-label="Incident queue">
+        <div class="panel-heading"><h2>Incident queue</h2><span class="small" id="queue-count">Loading...</span></div>
+        <div class="filters"><label>Severity<select id="severity-filter"><option value="">All severities</option><option>P1</option><option>P2</option><option>P3</option></select></label><label>Status<select id="status-filter"><option value="">All statuses</option><option>Open</option><option>Investigating</option><option>Resolved</option></select></label><button id="refresh" aria-label="Refresh incidents">Refresh</button></div>
+        <div id="incident-list" aria-live="polite"></div>
+      </section>
+      <section class="panel" aria-label="Incident details">
+        <div class="panel-heading"><h2>Response workspace</h2><span class="small">OWN / ACT / RESOLVE</span></div>
+        <div id="detail" class="detail"><div class="empty">Select an incident to coordinate recovery.</div></div>
+      </section>
+    </div>
+    <footer><span>DEMO DATA ONLY / In-memory storage resets on restart.</span><span>Built with AgentFlow / FastAPI + Pydantic</span></footer>
+  </main>
+  <dialog id="create-dialog" aria-labelledby="create-heading">
+    <form id="create-form"><div class="eyebrow">START A COORDINATED RESPONSE</div><h2 id="create-heading">Declare an incident</h2>
+      <div class="form-grid">
+        <label class="wide">Incident title<input name="title" required maxlength="160" placeholder="e.g. Checkout API latency spike"></label>
+        <label>Affected service<input name="affected_service" required maxlength="100" placeholder="Checkout API"></label>
+        <label>Responder<input name="responder" required maxlength="100" placeholder="Responder name"></label>
+        <label>Severity<select name="severity"><option>P1</option><option selected>P2</option><option>P3</option></select></label>
+        <label>Initial status<select name="status"><option>Open</option><option>Investigating</option><option>Resolved</option></select></label>
+      </div>
+      <div id="create-error" class="error-text" role="alert"></div>
+      <div class="dialog-actions"><button type="button" id="cancel-create">Cancel</button><button type="submit" class="primary">Create incident</button></div>
+    </form>
+  </dialog>
+  <script>
+    const $ = id => document.getElementById(id);
+    let selectedId = null, allIncidents = [], visibleIncidents = [], latestLoad = 0;
+    const text = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function notice(message, error = false) { $('notice').textContent = message; $('notice').className = error ? 'error' : ''; $('notice').hidden = false; }
+    async function api(path, options = {}) {
+      const response = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...options.headers } });
+      const body = await response.json();
+      if (!response.ok) {
+        const detail = Array.isArray(body.detail) ? body.detail.map(e => `${e.loc.slice(1).join('.')}: ${e.msg}`).join('; ') : body.detail;
+        throw new Error(detail || `Request failed (${response.status})`);
+      }
+      return body;
+    }
+    function renderMetrics() {
+      $('total').textContent = allIncidents.length;
+      $('active').textContent = allIncidents.filter(i => i.status !== 'Resolved').length;
+      $('critical').textContent = allIncidents.filter(i => i.severity === 'P1' && i.status !== 'Resolved').length;
+      const tasks = allIncidents.flatMap(i => i.tasks);
+      $('task-metric').textContent = `${tasks.filter(t => t.completed).length} / ${tasks.length}`;
+    }
+    function renderList() {
+      $('queue-count').textContent = `${visibleIncidents.length} visible`;
+      $('incident-list').innerHTML = visibleIncidents.length ? visibleIncidents.map(i => `<button class="incident ${i.id === selectedId ? 'selected' : ''}" data-incident="${i.id}" aria-pressed="${i.id === selectedId}"><span class="row"><span class="small">INC-${String(i.id).padStart(3,'0')} / ${text(i.affected_service)}</span><span class="badge ${i.severity}">${i.severity}</span></span><strong class="incident-title">${text(i.title)}</strong><span class="row"><span class="status">${text(i.status)}</span><span class="small">${text(i.responder)} / ${i.tasks.filter(t => t.completed).length}/${i.tasks.length} tasks</span></span></button>`).join('') : '<div class="empty">No incidents match these filters.</div>';
+      $('incident-list').querySelectorAll('[data-incident]').forEach(button => button.onclick = () => selectIncident(Number(button.dataset.incident)).catch(e => notice(e.message, true)));
+    }
+    async function selectIncident(id) {
+      const incident = await api(`/incidents/${id}`);
+      if (!visibleIncidents.some(i => i.id === id)) return;
+      selectedId = id; renderList(); renderDetail(incident);
+    }
+    function renderDetail(i) {
+      const completed = i.tasks.filter(t => t.completed).length;
+      const progress = i.tasks.length ? Math.round(completed / i.tasks.length * 100) : 0;
+      $('detail').innerHTML = `<span class="badge ${i.severity}">${i.severity}</span> <span class="small">INC-${String(i.id).padStart(3,'0')}</span><h2>${text(i.title)}</h2><p>${text(i.affected_service)} / Demo incident</p><form id="update-form"><div class="form-grid"><label>Incident status<select name="status">${['Open','Investigating','Resolved'].map(s => `<option ${s === i.status ? 'selected' : ''}>${s}</option>`).join('')}</select></label><label>Assigned responder<input name="responder" value="${text(i.responder)}" required maxlength="100"></label></div><button type="submit" class="primary">Save response</button></form><section class="section"><div class="row"><h2>Recovery checklist</h2><span class="small" id="task-progress">${completed}/${i.tasks.length} complete / ${progress}%</span></div><div class="progress" role="progressbar" aria-label="Recovery progress" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100"><span style="width:${progress}%"></span></div><div>${i.tasks.map(t => `<div class="task"><span class="${t.completed ? 'done' : ''}">${text(t.description)}</span>${t.completed ? '<span class="chip">Done</span>' : `<button type="button" data-complete="${t.id}" aria-label="Complete ${text(t.description)}">Complete</button>`}</div>`).join('') || '<p>No recovery tasks yet. Add the first action below.</p>'}</div><form id="task-form" class="task-form"><label>New recovery task<input name="task" required maxlength="240" placeholder="e.g. Verify database connections"></label><button type="submit">Add task</button></form></section>`;
+      $('update-form').onsubmit = async event => {
+        event.preventDefault(); const button = event.submitter; button.disabled = true;
+        try { const body = Object.fromEntries(new FormData(event.currentTarget)); await api(`/incidents/${i.id}`, {method:'PUT', body:JSON.stringify(body)}); await load(); notice('Incident updated. The team has a clear next step.'); } catch(e) { notice(e.message, true); } finally { button.disabled = false; }
+      };
+      $('task-form').onsubmit = async event => {
+        event.preventDefault(); const button = event.submitter; button.disabled = true;
+        try { const body = Object.fromEntries(new FormData(event.currentTarget)); await api(`/incidents/${i.id}/tasks`, {method:'POST', body:JSON.stringify(body)}); await load(); notice('Recovery task added.'); } catch(e) { notice(e.message, true); } finally { button.disabled = false; }
+      };
+      $('detail').querySelectorAll('[data-complete]').forEach(button => button.onclick = async () => {
+        button.disabled = true;
+        try { await api(`/incidents/${i.id}/tasks/${button.dataset.complete}`, {method:'PUT'}); await load(); notice('Recovery task complete. Progress updated.'); } catch(e) { notice(e.message, true); } finally { button.disabled = false; }
+      });
+    }
+    async function load() {
+      const version = ++latestLoad;
+      const query = new URLSearchParams();
+      if ($('severity-filter').value) query.set('severity', $('severity-filter').value);
+      if ($('status-filter').value) query.set('status', $('status-filter').value);
+      const [all, visible] = await Promise.all([api('/incidents'), api('/incidents?' + query)]);
+      if (version !== latestLoad) return;
+      allIncidents = all; visibleIncidents = visible;
+      if (!visible.some(i => i.id === selectedId)) selectedId = visible[0]?.id ?? null;
+      renderMetrics(); renderList();
+      if (selectedId !== null) renderDetail(await api(`/incidents/${selectedId}`));
+      else $('detail').innerHTML = '<div class="empty">No matching incidents. Adjust filters or declare a new incident.</div>';
+    }
+    $('new-incident').onclick = () => { $('create-error').textContent = ''; $('create-dialog').showModal(); };
+    $('cancel-create').onclick = () => $('create-dialog').close();
+    $('create-form').onsubmit = async event => {
+      event.preventDefault(); const button = event.submitter; button.disabled = true; $('create-error').textContent = '';
+      try {
+        const body = Object.fromEntries(new FormData(event.currentTarget));
+        const incident = await api('/incidents', {method:'POST', body:JSON.stringify(body)});
+        selectedId = incident.id; $('severity-filter').value = ''; $('status-filter').value = '';
+        $('create-dialog').close(); $('create-form').reset(); await load(); notice(`Incident INC-${String(incident.id).padStart(3,'0')} declared. Assign, coordinate, recover.`);
+      } catch(e) { $('create-error').textContent = e.message; } finally { button.disabled = false; }
+    };
+    $('severity-filter').onchange = $('status-filter').onchange = () => load().catch(e => notice(e.message, true));
+    $('refresh').onclick = () => load().catch(e => notice(e.message, true));
+    load().catch(e => notice(e.message, true));
+  </script>
+</body>
+</html>
