@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Literal, Self
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, Field, ConfigDict, model_validator
+from typing import Self, Literal
 
 app = FastAPI(title="BEACON - Incident Command Center", version="1.0.0")
 STATIC = Path(__file__).parent / "static"
@@ -147,3 +147,46 @@ async def complete_task(id: str, task_id: str) -> Task:
         raise HTTPException(404, "Recovery task not found")
     task.completed = True
     return task
+
+
+class ReadinessResponse(BaseModel):
+    incident_id: str
+    ready: bool
+    completed_tasks: int
+    total_tasks: int
+    blockers: list[str]
+    rule_ids: list[str]
+
+
+@app.get("/incidents/{id}/readiness", response_model=ReadinessResponse)
+async def get_readiness(id: str) -> ReadinessResponse:
+    incident = find_incident(id)
+    total_tasks = len(incident.tasks)
+    completed_tasks = sum(task.completed for task in incident.tasks)
+
+    # Business rules IDs always included
+    base_rule_ids = ["BR-RDY-001", "BR-RDY-004", "BR-RDY-005", "BR-RDY-006"]
+
+    # Determine readiness and blockers
+    if total_tasks == 0:
+        ready = False
+        blockers = ["NO_RECOVERY_EVIDENCE"]
+        rule_ids = base_rule_ids + ["BR-RDY-002"]
+    elif completed_tasks < total_tasks:
+        ready = False
+        blockers = ["INCOMPLETE_TASKS"]
+        rule_ids = base_rule_ids + ["BR-RDY-003"]
+    else:
+        # At least one task and all completed
+        ready = True
+        blockers = []
+        rule_ids = base_rule_ids
+
+    return ReadinessResponse(
+        incident_id=incident.id,
+        ready=ready,
+        completed_tasks=completed_tasks,
+        total_tasks=total_tasks,
+        blockers=blockers,
+        rule_ids=rule_ids,
+    )

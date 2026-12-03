@@ -444,6 +444,77 @@
       $("breadcrumb").textContent = "Mission Control";
     }
 
+    let readinessSequence = 0;
+
+    function fetchReadiness(incidentId, version) {
+      const request = ++readinessSequence;
+      const readinessUrl = `/incidents/${encodeURIComponent(incidentId)}/readiness`;
+      const readinessState = { loading: true, error: null, data: null };
+      // Show loading state with mandatory disclaimer
+      readinessRender(incidentId, readinessState);
+      return fetch(readinessUrl, { headers: { "Content-Type": "application/json" } })
+        .then(response => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.json();
+        })
+        .then(data => {
+          if (request !== readinessSequence || version !== state.selectionVersion || state.selected?.id !== incidentId) return null; // stale
+          readinessState.loading = false;
+          readinessState.error = null;
+          readinessState.data = data;
+          readinessRender(incidentId, readinessState);
+          return data;
+        })
+        .catch(error => {
+          if (request !== readinessSequence || version !== state.selectionVersion || state.selected?.id !== incidentId) return null; // stale
+          readinessState.loading = false;
+          readinessState.error = error;
+          readinessState.data = null;
+          readinessRender(incidentId, readinessState);
+          return null;
+        });
+    }
+
+    function readinessRender(incidentId, stateObj) {
+      const container = $("readiness-advisory");
+      if (!container) return;
+      // Clear previous content
+      container.innerHTML = "";
+      if (stateObj.loading) {
+        container.innerHTML = `<p aria-live="polite">Loading recovery readiness...</p><p><em>Task evidence only - not proof of service health.</em></p>`;
+        container.className = "notice";
+        return;
+      }
+      if (stateObj.error) {
+        container.innerHTML = `<p class="notice error" role="alert">Could not load recovery readiness: ${escapeHTML(stateObj.error.message)}</p><p><em>Task evidence only - not proof of service health.</em></p><button type="button" id="readiness-retry">Retry</button>`;
+        container.className = "notice error";
+        $("readiness-retry").addEventListener("click", () => {
+          if (state.selected && state.selected.id === incidentId) {
+            fetchReadiness(incidentId, state.selectionVersion);
+          }
+        });
+        return;
+      }
+      const data = stateObj.data;
+      if (!data) return;
+      const readyText = data.ready ? "Ready" : "Not ready";
+      const readyClass = data.ready ? "ready" : "not-ready";
+      const blockersText = data.blockers.length ? data.blockers.map(code => {
+        if (code === "NO_RECOVERY_EVIDENCE") return "No recovery evidence available.";
+        if (code === "INCOMPLETE_TASKS") return "Some recovery tasks are incomplete.";
+        return code;
+      }).join(" ") : "";
+      container.innerHTML = `
+        <div role="region" aria-live="polite" aria-atomic="true" class="readiness-status ${readyClass}">
+          <p><strong>Recovery readiness:</strong> ${readyText}</p>
+          <p>Completed tasks: ${data.completed_tasks} / ${data.total_tasks}</p>
+          <p>${blockersText}</p>
+          <p><em>Task evidence only - not proof of service health.</em></p>
+        </div>
+      `;
+      container.className = "notice";
+    }
+
     function renderDetail(incident) {
       state.selected = incident;
       $("detail-id").textContent = incident.id;
@@ -469,6 +540,17 @@
       $("response").hidden = false;
       $("dashboard").hidden = true;
       $("breadcrumb").textContent = "Response Workspace";
+      // Insert readiness advisory container if not present
+      if (!$("readiness-advisory")) {
+        const panel = document.querySelector(".response-panels .panel:nth-child(2)");
+        if (panel) {
+          const div = document.createElement("div");
+          div.id = "readiness-advisory";
+          div.style.marginTop = "16px";
+          panel.appendChild(div);
+        }
+      }
+      fetchReadiness(incident.id, state.selectionVersion);
     }
 
     async function selectIncident(id) {
@@ -531,7 +613,9 @@
       button.textContent = "Adding...";
       try {
         await api(`/incidents/${encodeURIComponent(id)}/tasks`, { method: "POST", body: JSON.stringify({ task: text }) });
-        if (state.selected?.id === id) await selectIncident(id);
+        if (state.selected?.id === id) {
+          await selectIncident(id);
+        }
         await refresh();
       } catch (error) { showError(error); }
       finally { button.disabled = false; button.textContent = "Add task"; }
@@ -545,7 +629,9 @@
       button.textContent = "Saving...";
       try {
         await api(`/incidents/${encodeURIComponent(id)}/tasks/${encodeURIComponent(button.dataset.complete)}`, { method: "PUT" });
-        if (state.selected?.id === id) await selectIncident(id);
+        if (state.selected?.id === id) {
+          await selectIncident(id);
+        }
         await refresh();
       } catch (error) { showError(error); }
       finally { button.disabled = false; button.textContent = "Complete"; }
