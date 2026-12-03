@@ -80,9 +80,10 @@
       $('incident-list').querySelectorAll('[data-incident]').forEach(button => button.onclick = () => selectIncident(Number(button.dataset.incident)).catch(e => notice(e.message, true)));
     }
     async function selectIncident(id) {
+      selectedId = id; renderList();
       const incident = await api(`/incidents/${id}`);
-      if (!visibleIncidents.some(i => i.id === id)) return;
-      selectedId = id; renderList(); renderDetail(incident);
+      if (selectedId !== id || !visibleIncidents.some(i => i.id === id)) return;
+      renderDetail(incident);
     }
     function renderDetail(i) {
       const completed = i.tasks.filter(t => t.completed).length;
@@ -108,11 +109,14 @@
       if ($('status-filter').value) query.set('status', $('status-filter').value);
       const [all, visible] = await Promise.all([api('/incidents'), api('/incidents?' + query)]);
       if (version !== latestLoad) return;
+      if ($('notice').classList.contains('error')) $('notice').hidden = true;
       allIncidents = all; visibleIncidents = visible;
       if (!visible.some(i => i.id === selectedId)) selectedId = visible[0]?.id ?? null;
       renderMetrics(); renderList();
-      if (selectedId !== null) renderDetail(await api(`/incidents/${selectedId}`));
-      else $('detail').innerHTML = '<div class="empty">No matching incidents. Adjust filters or declare a new incident.</div>';
+      if (selectedId !== null) {
+        const id = selectedId, incident = await api(`/incidents/${id}`);
+        if (version === latestLoad && selectedId === id) renderDetail(incident);
+      } else $('detail').innerHTML = '<div class="empty">No matching incidents. Adjust filters or declare a new incident.</div>';
     }
     $('new-incident').onclick = () => { $('create-error').textContent = ''; $('create-dialog').showModal(); };
     $('cancel-create').onclick = () => $('create-dialog').close();
